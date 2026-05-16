@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>身心灵小程序 - 管理后台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; }
+        
+        .login-page { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .login-box { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); width: 380px; }
+        .login-box h1 { text-align: center; margin-bottom: 30px; font-size: 24px; color: #333; }
+        .login-box .form-group { margin-bottom: 20px; }
+        .login-box label { display: block; margin-bottom: 6px; font-size: 14px; color: #666; }
+        .login-box input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; transition: border-color 0.3s; }
+        .login-box input:focus { outline: none; border-color: #667eea; }
+        .login-box .btn { width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
+        .login-box .btn:hover { opacity: 0.9; }
+        .login-box .error { color: #e74c3c; font-size: 13px; margin-top: 10px; text-align: center; }
+
+        .admin-page { display: none; }
+        .header { background: white; padding: 16px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 18px; }
+        .header .user-info { display: flex; align-items: center; gap: 16px; }
+        .header .logout-btn { padding: 6px 16px; background: #eee; border: none; border-radius: 6px; cursor: pointer; }
+        .header .logout-btn:hover { background: #ddd; }
+
+        .tab-bar { background: white; padding: 0 24px; border-bottom: 1px solid #eee; display: flex; }
+        .tab-bar .tab { padding: 12px 20px; cursor: pointer; border-bottom: 2px solid transparent; color: #666; font-size: 14px; }
+        .tab-bar .tab:hover { color: #333; }
+        .tab-bar .tab.active { color: #667eea; border-bottom-color: #667eea; }
+
+        .content { padding: 24px; max-width: 1200px; margin: 0 auto; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .card { background: white; border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .card h2 { font-size: 16px; margin-bottom: 16px; color: #333; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .stat-card .num { font-size: 32px; font-weight: bold; color: #667eea; }
+        .stat-card .label { font-size: 13px; color: #999; margin-top: 4px; }
+
+        table { width: 100%; border-collapse: collapse; }
+        table th, table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #eee; font-size: 13px; }
+        table th { background: #fafafa; font-weight: 600; color: #666; }
+        table tr:hover { background: #fafafa; }
+
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; }
+        .badge-green { background: #e6f7e6; color: #52c41a; }
+        .badge-blue { background: #e6f0ff; color: #1890ff; }
+        .badge-orange { background: #fff7e6; color: #fa8c16; }
+        .badge-red { background: #fff0f0; color: #f5222d; }
+
+        .btn-sm { padding: 4px 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-primary:hover { opacity: 0.85; }
+        .btn-danger { background: #ff4d4f; color: white; }
+        .btn-danger:hover { opacity: 0.85; }
+        .btn-success { background: #52c41a; color: white; }
+        .btn-success:hover { opacity: 0.85; }
+        .btn-warning { background: #fa8c16; color: white; }
+        .btn-warning:hover { opacity: 0.85; }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-overlay.show { display: flex; }
+        .modal { background: white; border-radius: 12px; padding: 24px; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto; }
+        .modal h3 { margin-bottom: 16px; }
+        .modal .form-group { margin-bottom: 14px; }
+        .modal label { display: block; margin-bottom: 4px; font-size: 13px; color: #666; }
+        .modal input, .modal textarea, .modal select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; }
+        .modal textarea { min-height: 80px; resize: vertical; }
+        .modal input:focus, .modal textarea:focus { outline: none; border-color: #667eea; }
+        .modal .btn-row { display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; }
+        .modal .btn-row .btn { padding: 8px 20px; border: none; border-radius: 6px; cursor: pointer; }
+        .modal .btn-row .btn-cancel { background: #f0f0f0; }
+
+        .toolbar { display: flex; gap: 12px; margin-bottom: 16px; align-items: center; }
+        .toolbar input { padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; flex: 1; max-width: 300px; }
+        .toolbar select { padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; }
+
+        .msg { padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 13px; }
+        .msg-success { background: #f6ffed; border: 1px solid #b7eb8f; color: #52c41a; }
+        .msg-error { background: #fff2f0; border: 1px solid #ffccc7; color: #f5222d; }
+
+        .pagination { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 16px; font-size: 13px; }
+        .pagination button { padding: 4px 12px; border: 1px solid #ddd; background: white; border-radius: 4px; cursor: pointer; }
+        .pagination button:hover { background: #f5f5f5; }
+        .pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        @media (max-width: 768px) {
+            .content { padding: 12px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            table { font-size: 12px; }
+            table th, table td { padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录页 -->
+    <div id="loginPage" class="login-page">
+        <div class="login-box">
+            <h1>身心灵管理后台</h1>
+            <div class="form-group">
+                <label>用户名</label>
+                <input type="text" id="loginUsername" placeholder="请输入用户名" />
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" id="loginPassword" placeholder="请输入密码" onkeydown="if(event.key==='Enter') doLogin()" />
+            </div>
+            <button class="btn" onclick="doLogin()">登录</button>
+            <div id="loginError" class="error"></div>
+        </div>
+    </div>
+
+    <!-- 管理页 -->
+    <div id="adminPage" class="admin-page">
+        <div class="header">
+            <h1>身心灵小程序 - 管理后台</h1>
+            <div class="user-info">
+                <span id="adminName">管理员</span>
+                <button class="logout-btn" onclick="doLogout()">退出</button>
+            </div>
+        </div>
+
+        <div class="tab-bar">
+            <div class="tab active" data-tab="dashboard" onclick="switchTab('dashboard')">控制台</div>
+            <div class="tab" data-tab="users" onclick="switchTab('users')">用户管理</div>
+            <div class="tab" data-tab="videos" onclick="switchTab('videos')">视频管理</div>
+        </div>
+
+        <div class="content">
+            <!-- 消息 -->
+            <div id="messageArea"></div>
+
+            <!-- 控制台 -->
+            <div id="tab-dashboard" class="tab-content active">
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card"><div class="num" id="statUsers">0</div><div class="label">总用户数</div></div>
+                    <div class="stat-card"><div class="num" id="statVideos">0</div><div class="label">视频总数</div></div>
+                    <div class="stat-card"><div class="num" id="statPublished">0</div><div class="label">已发布</div></div>
+                    <div class="stat-card"><div class="num" id="statAuthorized">0</div><div class="label">已授权用户</div></div>
+                </div>
+
+                <div class="card">
+                    <h2>快速操作</h2>
+                    <p style="color:#666;font-size:13px;margin-bottom:12px;">
+                        1. 初始化管理员账号（首次使用）→ <button class="btn-sm btn-primary" onclick="initAdmin()">初始化管理员</button><br><br>
+                        2. 前往「视频管理」添加视频内容<br>
+                        3. 前往「用户管理」为用户授权视频访问权限
+                    </p>
+                </div>
+            </div>
+
+            <!-- 用户管理 -->
+            <div id="tab-users" class="tab-content">
+                <div class="card">
+                    <h2>用户列表</h2>
+                    <div class="toolbar">
+                        <input type="text" id="userKeyword" placeholder="搜索用户（昵称/ID）" onkeyup="loadUsers(1)" />
+                        <button class="btn-sm btn-primary" onclick="loadUsers(1)">搜索</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>昵称</th>
+                                <th>OpenID</th>
+                                <th>角色</th>
+                                <th>视频权限</th>
+                                <th>注册时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="userTableBody">
+                            <tr><td colspan="7" style="text-align:center;color:#999;">加载中...</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="pagination" id="userPagination">
+                        <button onclick="loadUsers(currentUserPage-1)" id="userPrevBtn" disabled>上一页</button>
+                        <span id="userPageInfo">第 1 页</span>
+                        <button onclick="loadUsers(currentUserPage+1)" id="userNextBtn">下一页</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 视频管理 -->
+            <div id="tab-videos" class="tab-content">
+                <div class="card">
+                    <div class="toolbar">
+                        <h2 style="margin:0;flex:1;">视频列表</h2>
+                        <button class="btn-sm btn-success" onclick="showAddVideoModal()">+ 添加视频</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>标题</th>
+                                <th>分类</th>
+                                <th>时长</th>
+                                <th>状态</th>
+                                <th>排序</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="videoTableBody">
+                            <tr><td colspan="8" style="text-align:center;color:#999;">加载中...</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="pagination" id="videoPagination">
+                        <button onclick="loadVideos(currentVideoPage-1)" id="videoPrevBtn" disabled>上一页</button>
+                        <span id="videoPageInfo">第 1 页</span>
+                        <button onclick="loadVideos(currentVideoPage+1)" id="videoNextBtn">下一页</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加/编辑视频弹窗 -->
+    <div id="videoModal" class="modal-overlay">
+        <div class="modal">
+            <h3 id="videoModalTitle">添加视频</h3>
+            <input type="hidden" id="editVideoId" />
+            <div class="form-group">
+                <label>标题 *</label>
+                <input type="text" id="videoTitle" placeholder="请输入视频标题" />
+            </div>
+            <div class="form-group">
+                <label>简介</label>
+                <textarea id="videoDescription" placeholder="请输入视频简介"></textarea>
+            </div>
+            <div class="form-group">
+                <label>分类</label>
+                <input type="text" id="videoCategory" placeholder="如：冥想、疗愈、课程" />
+            </div>
+            <div class="form-group">
+                <label>视频地址（OSS URL）*</label>
+                <input type="text" id="videoUrl" placeholder="https://your-bucket.oss-cn-hangzhou.aliyuncs.com/video.mp4" />
+            </div>
+            <div class="form-group">
+                <label>封面图地址</label>
+                <input type="text" id="videoCover" placeholder="https://your-bucket.oss-cn-hangzhou.aliyuncs.com/cover.jpg" />
+            </div>
+            <div class="form-group">
+                <label>时长（秒）</label>
+                <input type="number" id="videoDuration" placeholder="如：300" />
+            </div>
+            <div class="form-group">
+                <label>排序（数字越小越靠前）</label>
+                <input type="number" id="videoSort" placeholder="0" value="0" />
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="videoPublished" checked /> 立即发布
+                </label>
+            </div>
+            <div class="btn-row">
+                <button class="btn btn-cancel" onclick="closeModal('videoModal')">取消</button>
+                <button class="btn btn-primary" onclick="saveVideo()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================
+        // 全局状态
+        // ============================
+        const API_BASE = '/api';
+        let token = localStorage.getItem('admin_token') || '';
+        let currentUserPage = 1;
+        let currentVideoPage = 1;
+        const PAGE_SIZE = 50;
+
+        // ============================
+        // 工具函数
+        // ============================
+        function showMessage(msg, type = 'success') {
+            const area = document.getElementById('messageArea');
+            area.innerHTML = `<div class="msg msg-${type}">${msg}</div>`;
+            setTimeout(() => area.innerHTML = '', 3000);
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+
+        async function apiCall(method, url, body = null) {
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+            
+            const resp = await fetch(API_BASE + url, {
+                method,
+                headers,
+                body: body ? JSON.stringify(body) : null
+            });
+            return resp.json();
+        }
+
+        // ============================
+        // 登录
+        // ============================
+        async function doLogin() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const errorEl = document.getElementById('loginError');
+            
+            if (!username || !password) {
+                errorEl.textContent = '请输入用户名和密码';
+                return;
+            }
+
+            const res = await apiCall('POST', '/admin/login', { username, password });
+            if (res.code === 0) {
+                token = res.data.token;
+                localStorage.setItem('admin_token', token);
+                errorEl.textContent = '';
+                showAdminPage();
+            } else {
+                errorEl.textContent = res.message || '登录失败';
+            }
+        }
+
+        function doLogout() {
+            token = '';
+            localStorage.removeItem('admin_token');
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('adminPage').style.display = 'none';
+        }
+
+        // ============================
+        // 页面切换
+        // ============================
+        function showAdminPage() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('adminPage').style.display = 'block';
+            loadDashboard();
+            loadUsers(1);
+            loadVideos(1);
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.tab[data-tab="${tab}"]`).classList.add('active');
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            
+            if (tab === 'dashboard') loadDashboard();
+            if (tab === 'users') loadUsers(currentUserPage);
+            if (tab === 'videos') loadVideos(currentVideoPage);
+        }
+
+        // ============================
+        // 初始化管理员
+        // ============================
+        async function initAdmin() {
+            const res = await apiCall('POST', '/admin/init', {});
+            showMessage(res.message || '初始化成功');
+        }
+
+        // ============================
+        // 控制台
+        // ============================
+        async function loadDashboard() {
+            const res = await apiCall('GET', '/admin/stats');
+            if (res.code === 0) {
+                document.getElementById('statUsers').textContent = res.data.total_users;
+                document.getElementById('statVideos').textContent = res.data.total_videos;
+                document.getElementById('statPublished').textContent = res.data.published_videos;
+                document.getElementById('statAuthorized').textContent = res.data.authorized_users;
+            }
+        }
+
+        // ============================
+        // 用户管理
+        // ============================
+        async function loadUsers(page) {
+            if (page < 1) return;
+            currentUserPage = page;
+            
+            const keyword = document.getElementById('userKeyword').value.trim();
+            let url = `/admin/users?page=${page}&pageSize=${PAGE_SIZE}`;
+            if (keyword) url += `&keyword=${encodeURIComponent(keyword)}`;
+
+            const res = await apiCall('GET', url);
+            if (res.code !== 0) return;
+
+            const { list, total, page: currentPage, pageSize } = res.data;
+            const tbody = document.getElementById('userTableBody');
+            
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#999;">暂无数据</td></tr>';
+            } else {
+                tbody.innerHTML = list.map(user => {
+                    const hasVideoAccess = user.permissions && user.permissions.includes('video');
+                    const roleBadge = user.role === 'admin' ? 'badge-red' : user.role === 'vip' ? 'badge-orange' : 'badge-blue';
+                    const roleName = user.role === 'admin' ? '管理员' : user.role === 'vip' ? 'VIP' : '普通用户';
+                    return `<tr>
+                        <td>${user.id}</td>
+                        <td>${user.nickname || '-'}</td>
+                        <td style="font-size:11px;max-width:150px;overflow:hidden;text-overflow:ellipsis;">${user.openid}</td>
+                        <td><span class="badge ${roleBadge}">${roleName}</span></td>
+                        <td>${hasVideoAccess ? '<span class="badge badge-green">已授权</span>' : '<span class="badge badge-orange">未授权</span>'}</td>
+                        <td style="font-size:11px;">${user.created_at || '-'}</td>
+                        <td>
+                            ${hasVideoAccess 
+                                ? `<button class="btn-sm btn-danger" onclick="revokeAccess(${user.id})">撤销权限</button>`
+                                : `<button class="btn-sm btn-success" onclick="grantAccess(${user.id})">授权</button>`
+                            }
+                        </td>
+                    </tr>`;
+                }).join('');
+            }
+
+            // 分页
+            const totalPages = Math.ceil(total / pageSize);
+            document.getElementById('userPageInfo').textContent = `第 ${currentPage} 页 / 共 ${totalPages} 页 (${total}条)`;
+            document.getElementById('userPrevBtn').disabled = currentPage <= 1;
+            document.getElementById('userNextBtn').disabled = currentPage >= totalPages;
+        }
+
+        async function grantAccess(userId) {
+            if (!confirm('确认授权该用户访问视频？')) return;
+            const res = await apiCall('POST', '/admin/users/grant', { user_id: userId });
+            showMessage(res.message);
+            loadUsers(currentUserPage);
+        }
+
+        async function revokeAccess(userId) {
+            if (!confirm('确认撤销该用户的视频权限？')) return;
+            const res = await apiCall('POST', '/admin/users/revoke', { user_id: userId });
+            showMessage(res.message);
+            loadUsers(currentUserPage);
+        }
+
+        // ============================
+        // 视频管理
+        // ============================
+        async function loadVideos(page) {
+            if (page < 1) return;
+            currentVideoPage = page;
+
+            const res = await apiCall('GET', `/admin/videos?page=${page}&pageSize=${PAGE_SIZE}`);
+            if (res.code !== 0) return;
+
+            const { list, total, page: currentPage, pageSize } = res.data;
+            const tbody = document.getElementById('videoTableBody');
+
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#999;">暂无数据</td></tr>';
+            } else {
+                tbody.innerHTML = list.map(v => {
+                    const status = v.is_published ? '<span class="badge badge-green">已发布</span>' : '<span class="badge badge-orange">未发布</span>';
+                    const duration = v.duration ? `${Math.floor(v.duration / 60)}:${String(v.duration % 60).padStart(2, '0')}` : '-';
+                    return `<tr>
+                        <td>${v.id}</td>
+                        <td>${v.title}</td>
+                        <td>${v.category || '-'}</td>
+                        <td>${duration}</td>
+                        <td>${status}</td>
+                        <td>${v.sort_order || 0}</td>
+                        <td style="font-size:11px;">${v.created_at || '-'}</td>
+                        <td>
+                            <button class="btn-sm btn-primary" onclick="editVideo(${v.id})">编辑</button>
+                            <button class="btn-sm btn-danger" onclick="deleteVideo(${v.id})">删除</button>
+                        </td>
+                    </tr>`;
+                }).join('');
+            }
+
+            const totalPages = Math.ceil(total / pageSize);
+            document.getElementById('videoPageInfo').textContent = `第 ${currentPage} 页 / 共 ${totalPages} 页 (${total}条)`;
+            document.getElementById('videoPrevBtn').disabled = currentPage <= 1;
+            document.getElementById('videoNextBtn').disabled = currentPage >= totalPages;
+        }
+
+        function showAddVideoModal() {
+            document.getElementById('videoModalTitle').textContent = '添加视频';
+            document.getElementById('editVideoId').value = '';
+            document.getElementById('videoTitle').value = '';
+            document.getElementById('videoDescription').value = '';
+            document.getElementById('videoCategory').value = '';
+            document.getElementById('videoUrl').value = '';
+            document.getElementById('videoCover').value = '';
+            document.getElementById('videoDuration').value = '';
+            document.getElementById('videoSort').value = '0';
+            document.getElementById('videoPublished').checked = true;
+            document.getElementById('videoModal').classList.add('show');
+        }
+
+        async function editVideo(id) {
+            const res = await apiCall('GET', `/video/${id}`);
+            if (res.code !== 0) { showMessage('获取视频信息失败', 'error'); return; }
+            
+            const v = res.data;
+            document.getElementById('videoModalTitle').textContent = '编辑视频';
+            document.getElementById('editVideoId').value = id;
+            document.getElementById('videoTitle').value = v.title;
+            document.getElementById('videoDescription').value = v.description;
+            document.getElementById('videoCategory').value = v.category;
+            document.getElementById('videoUrl').value = v.video_url;
+            document.getElementById('videoCover').value = v.cover_url;
+            document.getElementById('videoDuration').value = v.duration;
+            document.getElementById('videoSort').value = v.sort_order || 0;
+            document.getElementById('videoPublished').checked = true;
+            document.getElementById('videoModal').classList.add('show');
+        }
+
+        async function saveVideo() {
+            const editId = document.getElementById('editVideoId').value;
+            const data = {
+                title: document.getElementById('videoTitle').value.trim(),
+                description: document.getElementById('videoDescription').value.trim(),
+                category: document.getElementById('videoCategory').value.trim(),
+                video_url: document.getElementById('videoUrl').value.trim(),
+                cover_url: document.getElementById('videoCover').value.trim(),
+                duration: parseInt(document.getElementById('videoDuration').value) || 0,
+                sort_order: parseInt(document.getElementById('videoSort').value) || 0,
+                is_published: document.getElementById('videoPublished').checked
+            };
+
+            if (!data.title) { showMessage('请输入视频标题', 'error'); return; }
+            if (!data.video_url) { showMessage('请输入视频地址', 'error'); return; }
+
+            let res;
+            if (editId) {
+                res = await apiCall('PUT', `/admin/videos/${editId}`, data);
+            } else {
+                res = await apiCall('POST', '/admin/videos', data);
+            }
+
+            showMessage(res.message || '保存成功');
+            closeModal('videoModal');
+            loadVideos(currentVideoPage);
+        }
+
+        async function deleteVideo(id) {
+            if (!confirm('确认删除该视频？')) return;
+            const res = await apiCall('DELETE', `/admin/videos/${id}`);
+            showMessage(res.message || '删除成功');
+            loadVideos(currentVideoPage);
+        }
+
+        // ============================
+        // 初始化检查
+        // ============================
+        (function init() {
+            // 检查电脑端还是手机端
+            if (window.innerWidth < 768) {
+                document.querySelector('.content').style.padding = '12px';
+            }
+
+            if (token) {
+                showAdminPage();
+            }
+        })();
+    </script>
+</body>
+</html>

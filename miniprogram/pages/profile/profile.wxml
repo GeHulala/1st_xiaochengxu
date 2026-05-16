@@ -1,0 +1,45 @@
+<view class="container">
+  <!-- 用户信息 -->
+  <view class="user-section">
+    <view class="avatar-area" bindtap="doLogin" wx:if="{{!openid}}">
+      <text class="avatar-placeholder">👤</text>
+      <text class="login-tip">点击登录</text>
+    </view>
+    <view class="avatar-area" wx:else>
+      <text class="avatar-placeholder">👤</text>
+      <text class="nickname">{{userInfo.nickname || '微信用户'}}</text>
+    </view>
+  </view>
+
+  <!-- 权限状态 -->
+  <view class="status-card">
+    <view class="status-item">
+      <text class="status-label">账号状态</text>
+      <text class="status-value {{userInfo.is_active ? 'active' : 'inactive'}}">
+        {{userInfo.is_active ? '正常' : '已禁用'}}
+      </text>
+    </view>
+    <view class="status-item">
+      <text class="status-label">视频权限</text>
+      <text class="status-value {{userInfo.has_video_access ? 'granted' : 'denied'}}">
+        {{userInfo.has_video_access ? '已授权' : '未授权'}}
+      </text>
+    </view>
+    <view class="status-item" wx:if="{{userInfo.role === 'admin'}}">
+      <text class="status-label">角色</text>
+      <text class="status-value role-admin">管理员</text>
+    </view>
+  </view>
+
+  <!-- 操作菜单 -->
+  <view class="menu-section">
+    <view class="menu-item" bindtap="goVideo">
+      <text class="menu-icon">📹</text>
+      <text class="menu-text">视频课程</text>
+      <text class="menu-arrow">></text>
+    </view>
+  </view>
+
+  <!-- 退出登录 -->
+  <button class="logout-btn" wx:if="{{openid}}" bindtap="doLogout">退出登录</button>
+</view>

@@ -1,0 +1,45 @@
+<view class="container">
+  <!-- 顶部Banner -->
+  <view class="banner">
+    <view class="banner-text">
+      <text class="banner-title">身心灵空间</text>
+      <text class="banner-subtitle">探索内在，遇见自己</text>
+    </view>
+  </view>
+
+  <!-- 快捷入口 -->
+  <view class="quick-entry">
+    <view class="entry-item" bindtap="goVideo">
+      <text class="entry-icon-text">📹</text>
+      <text class="entry-text">视频课程</text>
+    </view>
+    <view class="entry-item" bindtap="goProfile">
+      <text class="entry-icon-text">👤</text>
+      <text class="entry-text">我的</text>
+    </view>
+  </view>
+
+  <!-- 最新视频 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">最新内容</text>
+      <text class="section-more" bindtap="goVideo">查看全部 ></text>
+    </view>
+    <view class="video-list" wx:if="{{videos.length > 0}}">
+      <view class="video-card" wx:for="{{videos}}" wx:key="id" bindtap="goVideoDetail" data-id="{{item.id}}">
+        <image class="video-cover" src="{{item.cover_url || ''}}" mode="aspectFill"></image>
+        <view class="video-info">
+          <text class="video-title">{{item.title}}</text>
+          <text class="video-desc">{{item.description}}</text>
+          <view class="video-meta">
+            <text class="video-category" wx:if="{{item.category}}">{{item.category}}</text>
+            <text class="video-duration" wx:if="{{item.duration}}">{{formatDuration(item.duration)}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="empty" wx:else>
+      <text>暂无内容，敬请期待</text>
+    </view>
+  </view>
+</view>

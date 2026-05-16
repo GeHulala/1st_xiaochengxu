@@ -1,0 +1,43 @@
+<view class="container">
+  <!-- 视频播放区域 -->
+  <view class="video-player" wx:if="{{video.has_access && video.video_url}}">
+    <video 
+      class="player" 
+      src="{{video.video_url}}" 
+      poster="{{video.cover_url}}" 
+      controls
+      autoplay="{{false}}"
+      show-fullscreen-btn="{{true}}"
+      show-play-btn="{{true}}"
+      enable-play-gesture="{{true}}"
+    ></video>
+  </view>
+
+  <!-- 无权限提示 -->
+  <view class="no-access" wx:elif="{{!video.has_access && video.id}}">
+    <text class="lock-icon">🔒</text>
+    <text class="lock-text">您暂无播放权限</text>
+    <text class="lock-desc">请联系管理员授权后观看</text>
+    <button class="login-btn" wx:if="{{!openid}}" bindtap="doLogin">点击登录</button>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading" wx:elif="{{loading}}">
+    <text>加载中...</text>
+  </view>
+
+  <!-- 视频信息 -->
+  <view class="info-section" wx:if="{{video.id}}">
+    <text class="video-title">{{video.title}}</text>
+    
+    <view class="video-tags">
+      <text class="tag" wx:if="{{video.category}}">{{video.category}}</text>
+      <text class="tag" wx:if="{{video.duration}}">{{formatDuration(video.duration)}}</text>
+    </view>
+
+    <view class="video-desc">
+      <text class="desc-label">简介</text>
+      <text class="desc-text">{{video.description || '暂无简介'}}</text>
+    </view>
+  </view>
+</view>

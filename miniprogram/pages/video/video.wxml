@@ -1,0 +1,42 @@
+<view class="container">
+  <!-- 分类筛选 -->
+  <view class="category-bar">
+    <scroll-view class="category-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view 
+        class="category-item {{currentCategory === '' ? 'active' : ''}}" 
+        bindtap="filterByCategory" data-category=""
+      >全部</view>
+      <view 
+        class="category-item {{currentCategory === item ? 'active' : ''}}" 
+        wx:for="{{categories}}" wx:key="*this" 
+        bindtap="filterByCategory" data-category="{{item}}"
+      >{{item}}</view>
+    </scroll-view>
+  </view>
+
+  <!-- 视频列表 -->
+  <view class="video-list">
+    <view class="video-card" wx:for="{{videos}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+      <image class="video-cover" src="{{item.cover_url || ''}}" mode="aspectFill"></image>
+      <view class="video-info">
+        <text class="video-title">{{item.title}}</text>
+        <text class="video-desc">{{item.description}}</text>
+        <view class="video-meta">
+          <text class="video-category" wx:if="{{item.category}}">{{item.category}}</text>
+          <text class="video-duration" wx:if="{{item.duration}}">{{formatDuration(item.duration)}}</text>
+          <text class="video-access {{item.has_access ? 'access-yes' : 'access-no'}}">
+            {{item.has_access ? '可播放' : '需授权'}}
+          </text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{videos.length === 0 && !loading}}">
+    <text>暂无内容</text>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+</view>
